@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Marketing Activation OS — Airtable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white:#FFFFFF; --off:#F8F9FC; --surface:#F1F3F8;
+  --border:#E5E7EB; --border-dark:#D1D5DB;
+  --text:#0F172A; --text-mid:#374151; --text-muted:#6B7280; --text-light:#9CA3AF;
+  --blue:#1F6FEB; --blue-light:#EFF6FF; --blue-mid:rgba(31,111,235,0.1);
+  --teal:#00A98F; --teal-light:#F0FDF9;
+  --yellow:#F5A623; --yellow-light:#FFFBEB;
+  --purple:#7B61FF; --purple-light:#F5F3FF;
+  --coral:#E8604C; --coral-light:#FEF2F0;
+  --grad:linear-gradient(135deg,#1F6FEB 0%,#00A98F 100%);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg:0 16px 48px rgba(0,0,0,0.1),0 4px 12px rgba(0,0,0,0.06);
+  --r:12px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--text);line-height:1.6;overflow-x:hidden}
+
+/* ── NAV ── */
+.nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:68px;box-shadow:var(--shadow-sm);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.nav-logo-svg{width:120px;height:auto;}
+.nav-steps{display:flex;align-items:center;gap:0;background:var(--surface);border-radius:10px;padding:4px;border:1px solid var(--border);}
+.nav-step{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 18px;border-radius:7px;
+  font-size:13px;font-weight:500;color:var(--text-muted);
+  cursor:pointer;border:none;background:none;
+  transition:all 0.2s ease;white-space:nowrap;
+}
+.nav-step:hover:not(.locked){color:var(--text);background:rgba(255,255,255,0.7);}
+.nav-step.active{background:var(--white);color:var(--blue);font-weight:600;box-shadow:var(--shadow-sm);}
+.nav-step.locked{opacity:0.4;cursor:not-allowed;}
+.nav-step-num{width:20px;height:20px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.nav-step.active .nav-step-num{background:var(--blue);color:white;border-color:var(--blue);}
+
+/* ── SECTIONS ── */
+.section{display:none;min-height:calc(100vh - 68px);}
+.section.active{display:block;}
+
+/* ── HERO ── */
+.hero{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:64px 48px 56px;
+}
+.hero-inner{max-width:1080px;margin:0 auto;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blue-light);border:1px solid rgba(31,111,235,0.15);
+  border-radius:100px;padding:5px 14px;
+  font-size:12px;font-weight:600;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:24px;
+}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:hpulse 2s ease infinite;}
+@keyframes hpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,54px);font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:18px;color:var(--text);}
+.hero-title em{font-style:italic;color:var(--blue);}
+.hero-sub{font-size:17px;color:var(--text-muted);line-height:1.7;max-width:580px;font-weight:300;}
+
+/* ── CALC LAYOUT ── */
+.calc-page{max-width:1080px;margin:0 auto;padding:40px 48px 80px;}
+.calc-grid{display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start;}
+
+/* ── FORM CARDS ── */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow-sm);margin-bottom:20px;}
+.form-card-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:6px;color:var(--text);}
+.form-card-sub{font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.55;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.field{margin-bottom:16px;}
+.field-label{font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:4px;}
+.req{color:var(--blue);}
+.field-input{width:100%;border:1px solid var(--border-dark);border-radius:8px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--white);outline:none;transition:all 0.2s ease;}
+.field-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,111,235,0.1);}
+.field-input::placeholder{color:var(--text-light);}
+.field-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer;}
+.field-textarea{resize:vertical;min-height:80px;}
+
+/* Steppers */
+.stepper-grid{display:flex;flex-direction:column;gap:10px;}
+.stepper-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off);border:1px solid var(--border);border-radius:8px;}
+.stepper-label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--text-mid);}
+.sdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.stepper-controls{display:flex;align-items:center;gap:10px;}
+.sbtn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border-dark);background:var(--white);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-mid);transition:all 0.15s ease;font-weight:300;line-height:1;}
+.sbtn:hover{border-color:var(--blue);color:var(--blue);}
+.sval{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--text);min-width:24px;text-align:center;}
+
+/* Positioning pills */
+.pill-group{display:flex;flex-direction:column;gap:10px;}
+.pill-question{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.pill-q-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.pill-q-tag{font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:2px 8px;border-radius:100px;}
+.pill-q-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;}
+.pill-options{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{padding:6px 14px;border-radius:100px;border:1.5px solid var(--border-dark);background:var(--white);font-size:13px;font-weight:500;color:var(--text-mid);cursor:pointer;transition:all 0.2s ease;}
+.pill:hover{border-color:var(--blue);color:var(--blue);}
+.pill.selected{border-color:var(--blue);background:var(--blue);color:white;}
+
+/* Submit */
+.submit-btn{width:100%;background:var(--blue);color:white;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;padding:16px;border-radius:10px;border:none;cursor:pointer;transition:all 0.22s ease;letter-spacing:0.01em;}
+.submit-btn:hover{background:#1a5fd4;box-shadow:0 8px 24px rgba(31,111,235,0.25);transform:translateY(-1px);}
+
+/* ── LIVE OUTPUT ── */
+.output-card{position:sticky;top:84px;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:var(--shadow-md);}
+.output-card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px;}
+.output-card-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px;}
+.output-hero{background:linear-gradient(135deg,rgba(31,111,235,0.05) 0%,rgba(0,169,143,0.04) 100%);border:1px solid rgba(31,111,235,0.12);border-radius:12px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+.output-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);}
+.output-campaigns{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--blue);line-height:1;margin-bottom:4px;}
+.output-campaigns span{font-size:16px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-weight:400;}
+.output-campaigns-label{font-size:13px;color:var(--text-mid);margin-bottom:12px;line-height:1.4;}
+.output-hours-wrap{padding-top:12px;border-top:1px solid var(--border);}
+.output-hours{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--text);line-height:1;margin-bottom:4px;}
+.output-hours-label{font-size:12px;color:var(--text-muted);}
+.output-trust-label{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;margin-top:16px;}
+.trust-metric{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--off);border-radius:8px;margin-bottom:8px;}
+.trust-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.trust-content{flex:1;}
+.trust-hrs{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;flex-shrink:0;}
+.trust-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.trust-desc{font-size:11px;color:var(--text-muted);line-height:1.45;}
+.output-note{font-size:12px;color:var(--text-muted);line-height:1.6;padding:12px 14px;background:var(--teal-light);border-radius:8px;border-left:3px solid var(--teal);margin-top:16px;}
+.output-placeholder{text-align:center;padding:32px 16px;color:var(--text-light);font-size:14px;}
+.output-placeholder-icon{font-size:32px;margin-bottom:12px;opacity:0.4;}
+
+/* ── MAP ── */
+.map-page{max-width:1080px;margin:0 auto;padding:56px 48px 80px;}
+.sec-eyebrow{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:clamp(26px,3.5vw,40px);font-weight:700;margin-bottom:12px;line-height:1.15;}
+.sec-sub{font-size:16px;color:var(--text-muted);max-width:560px;line-height:1.7;font-weight:300;margin-bottom:48px;}
+
+.map-layout{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;}
+.map-container{position:relative;width:100%;aspect-ratio:1.1;}
+.map-svg{width:100%;height:100%;}
+
+/* Node animations */
+@keyframes node-pulse{0%{r:54;opacity:0.15}50%{r:62;opacity:0.25}100%{r:54;opacity:0.15}}
+@keyframes node-glow{0%,100%{filter:drop-shadow(0 0 6px rgba(31,111,235,0.3))}50%{filter:drop-shadow(0 0 16px rgba(31,111,235,0.6))}}
+.map-node-group{cursor:pointer;}
+.map-node-group .pulse-ring{animation:node-pulse 2.5s ease-in-out infinite;}
+.map-node-group:nth-child(2) .pulse-ring{animation-delay:0.4s;}
+.map-node-group:nth-child(3) .pulse-ring{animation-delay:0.8s;}
+.map-node-group:nth-child(4) .pulse-ring{animation-delay:1.2s;}
+.map-node-group:nth-child(5) .pulse-ring{animation-delay:1.6s;}
+.map-node-group:hover .node-circle{filter:brightness(1.12) drop-shadow(0 4px 16px rgba(0,0,0,0.2));}
+.map-node-group.active-node .node-circle{filter:brightness(1.15) drop-shadow(0 0 20px currentColor);}
+
+/* Connection lines */
+.conn-line{stroke-width:2;fill:none;transition:all 0.25s ease;stroke-dasharray:6 4;animation:dash 20s linear infinite;}
+@keyframes dash{to{stroke-dashoffset:-200}}
+.conn-hit{stroke:transparent;stroke-width:20;fill:none;cursor:pointer;}
+.conn-group:hover .conn-line{stroke-width:3;opacity:1 !important;stroke-dasharray:none;}
+.conn-group.active-conn .conn-line{stroke-width:3;opacity:1 !important;stroke-dasharray:none;}
+
+/* Detail panel */
+.detail-panel{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:var(--shadow-md);min-height:200px;transition:all 0.3s ease;}
+.dp-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.dp-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin-bottom:10px;line-height:1.2;}
+.dp-desc{font-size:13px;color:var(--text-mid);line-height:1.65;margin-bottom:14px;}
+.dp-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.dp-tag{background:var(--off);border:1px solid var(--border);border-radius:100px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--text-mid);}
+.dp-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;text-align:center;color:var(--text-light);gap:10px;}
+.dp-placeholder-icon{font-size:28px;opacity:0.4;}
+.dp-placeholder-text{font-size:14px;max-width:200px;line-height:1.5;}
+
+/* Map CTA */
+.map-cta-box{
+  margin-top:40px;
+  background:linear-gradient(135deg,rgba(31,111,235,0.05) 0%,rgba(0,169,143,0.04) 100%);
+  border:1px solid rgba(31,111,235,0.15);border-radius:16px;
+  padding:36px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:32px;
+  position:relative;overflow:hidden;
+}
+.map-cta-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);}
+.map-cta-text h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.map-cta-text p{font-size:14px;color:var(--text-muted);line-height:1.6;max-width:400px;}
+.map-cta-btn{background:var(--blue);color:white;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;padding:14px 28px;border-radius:10px;border:none;cursor:pointer;transition:all 0.2s ease;white-space:nowrap;flex-shrink:0;}
+.map-cta-btn:hover{background:#1a5fd4;box-shadow:0 8px 24px rgba(31,111,235,0.25);}
+
+/* Next step guide */
+.next-guide{display:flex;align-items:center;justify-content:center;gap:12px;padding:24px;border-top:1px solid var(--border);margin-top:48px;font-size:14px;color:var(--text-muted);}
+.next-guide-btn{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--blue);cursor:pointer;transition:all 0.2s ease;}
+.next-guide-btn:hover{border-color:var(--blue);box-shadow:var(--shadow-sm);}
+
+/* ── TOOLKIT ── */
+.toolkit-page{max-width:1080px;margin:0 auto;padding:56px 48px 80px;}
+.toolkit-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.toolkit-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
+.toolkit-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);}
+.toolkit-card-icon{font-size:26px;margin-bottom:14px;}
+.toolkit-card-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:6px;}
+.toolkit-card-desc{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:18px;}
+
+/* Airtable Calendar */
+.at-calendar{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.at-cal-header{background:var(--white);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.at-cal-title{font-size:13px;font-weight:600;color:var(--text);}
+.at-cal-nav{display:flex;gap:6px;}
+.at-cal-btn{width:24px;height:24px;border-radius:5px;border:1px solid var(--border);background:var(--white);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);}
+.at-cal-days{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);}
+.at-day-header{padding:6px 8px;font-size:10px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.at-day-header:last-child{border-right:none;}
+.at-day{padding:8px;min-height:90px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--white);vertical-align:top;}
+.at-day:last-child{border-right:none;}
+.at-day-num{font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px;}
+.at-event{background:var(--blue-light);border-left:3px solid var(--blue);border-radius:4px;padding:4px 6px;margin-bottom:4px;cursor:pointer;transition:all 0.2s ease;user-select:none;}
+.at-event:hover{background:var(--blue-light);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.at-event:hover .at-event-title{color:var(--text);}
+.at-event.teal{background:var(--teal-light);border-left-color:var(--teal);}
+.at-event.teal:hover{background:var(--teal-light);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.at-event.yellow{background:var(--yellow-light);border-left-color:var(--yellow);}
+.at-event.yellow:hover{background:var(--yellow-light);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.at-event.purple{background:var(--purple-light);border-left-color:var(--purple);}
+.at-event.purple:hover{background:var(--purple-light);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.at-event-title{font-size:10px;font-weight:600;color:var(--text);line-height:1.3;}
+.at-event-prompt{display:none;margin-top:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--text-muted);line-height:1.4;}
+.at-event.open .at-event-prompt{display:block;}
+.at-event.open{padding-bottom:8px;}
+
+/* Prompts */
+.prompt-list{display:flex;flex-direction:column;gap:10px;}
+.prompt-item{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.prompt-tool{font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--teal);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.prompt-text{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-mid);line-height:1.6;}
+.copy-btn{background:none;border:1px solid var(--border);border-radius:5px;padding:3px 9px;font-size:10px;color:var(--text-muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s ease;}
+.copy-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+/* Share card */
+.share-card{grid-column:1/-1;background:linear-gradient(135deg,rgba(31,111,235,0.04) 0%,rgba(0,169,143,0.03) 100%);border:1px solid rgba(31,111,235,0.15);border-radius:16px;padding:32px 36px;position:relative;overflow:hidden;}
+.share-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);}
+#exec-summary-card{display:none;}
+.share-card-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.share-card-desc{font-size:14px;color:var(--text-muted);margin-bottom:20px;max-width:540px;line-height:1.6;}
+.share-link-row{display:flex;gap:12px;align-items:center;margin-bottom:16px;}
+.share-link-box{flex:1;background:var(--white);border:1px solid var(--border-dark);border-radius:10px;padding:11px 16px;font-family:'DM Mono',monospace;font-size:13px;color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.share-cta{background:var(--blue);color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:11px 22px;border-radius:9px;border:none;cursor:pointer;transition:all 0.2s ease;white-space:nowrap;}
+.share-cta:hover{background:#1a5fd4;}
+.share-msg{padding:14px 18px;background:var(--white);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--text-mid);line-height:1.65;font-style:italic;}
+
+/* ── AGENT CARDS ── */
+.card-page{max-width:780px;margin:0 auto;padding:64px 48px 80px;}
+.card-intro{text-align:center;margin-bottom:52px;}
+.card-greeting{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,42px);font-weight:700;margin-bottom:10px;line-height:1.15;}
+.card-greeting-sub{font-size:16px;color:var(--text-muted);font-weight:300;}
+.card-name-wrap{max-width:400px;margin:0 auto 36px;}
+.card-name-input{width:100%;border:1.5px solid var(--border-dark);border-radius:12px;padding:16px 20px;font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text);text-align:center;outline:none;transition:all 0.2s ease;background:var(--white);}
+.card-name-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,111,235,0.1);}
+.card-name-input::placeholder{color:var(--text-light);font-weight:400;}
+
+/* Function tiles */
+.fn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:44px;}
+.fn-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:14px;border:2px solid var(--border);background:var(--white);cursor:pointer;transition:all 0.22s ease;text-align:center;}
+.fn-tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.fn-tile.sel{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.fn-emoji{font-size:24px;}
+.fn-name{font-size:11px;font-weight:600;color:var(--text-mid);line-height:1.3;}
+.fn-tile.sel .fn-name{color:white;}
+
+/* Agent card — driver's license style */
+.dl-wrap{display:none;max-width:560px;margin:0 auto 28px;}
+.dl-wrap.vis{display:block;animation:fadeup 0.4s ease forwards;}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.dl-card{border-radius:16px;overflow:hidden;box-shadow:var(--shadow-lg);position:relative;}
+.dl-header{padding:16px 24px 14px;display:flex;align-items:center;justify-content:space-between;}
+.dl-header-left{display:flex;flex-direction:column;gap:3px;}
+.dl-state{font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.7);}
+.dl-title-text{font-size:13px;font-weight:700;color:white;letter-spacing:0.05em;text-transform:uppercase;}
+.dl-logo-area{display:flex;align-items:center;gap:6px;}
+.dl-logo-cube{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;}
+.dl-logo-text{font-size:13px;font-weight:700;color:rgba(255,255,255,0.9);}
+
+.dl-body{background:var(--white);padding:20px 24px 24px;display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:start;}
+
+/* Pixel creature */
+.dl-creature-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.dl-creature{width:110px;height:110px;image-rendering:pixelated;image-rendering:crisp-edges;animation:creature-bob 2s ease-in-out infinite;}
+.dl-creature-label{font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-light);text-align:center;}
+.dl-creature-name{font-size:10px;font-weight:600;color:var(--text-muted);text-align:center;}
+
+/* Info section */
+.dl-info{}
+.dl-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);line-height:1.1;margin-bottom:4px;}
+.dl-agent-title{font-size:13px;font-weight:600;margin-bottom:14px;}
+.dl-divider{height:1px;background:var(--border);margin-bottom:14px;}
+.dl-caps-label{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-light);margin-bottom:8px;}
+.dl-cap{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:12px;color:var(--text-mid);line-height:1.45;}
+.dl-cap-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.dl-footer{padding:10px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--off);}
+.dl-company{font-size:11px;color:var(--text-light);font-weight:500;}
+.dl-issued{font-size:10px;color:var(--text-light);}
+.dl-barcode{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;color:var(--text-light);}
+
+/* Share buttons */
+.share-btns{display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto;}
+.share-btn-row{display:flex;gap:10px;}
+.share-btn-main{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--text);color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:14px;border-radius:11px;border:none;cursor:pointer;transition:all 0.2s ease;}
+.share-btn-main:hover{opacity:0.85;}
+.share-btn-li{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#0A66C2;color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:14px;border-radius:11px;border:none;cursor:pointer;transition:all 0.2s ease;}
+.share-btn-li:hover{opacity:0.9;}
+.share-btn-slack{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#4A154B;color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:14px;border-radius:11px;border:none;cursor:pointer;transition:all 0.2s ease;}
+.share-btn-slack:hover{opacity:0.9;}
+
+/* ── PIXEL ART CREATURES ── */
+@keyframes creature-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* Rendered as inline SVG pixel grids per function */
+
+/* ── UTILS ── */
+
+/* ── CONNECTION ANIMATIONS ── */
+.conn-anim {
+  width: 100%;
+  background: var(--off); border: 1px solid var(--border);
+  border-radius: 10px; overflow: visible;
+  margin-bottom: 14px; position: relative;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Shared airtable UI elements */
+.at-ui-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-bottom: 1px solid var(--border);
+  font-size: 10px; color: var(--text-mid);
+}
+.at-ui-cell {
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 500; white-space: nowrap;
+}
+.at-ui-label { color: var(--text-light); font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; min-width: 70px; }
+.at-ui-val { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font-size: 10px; color: var(--text); }
+.at-ui-tag { border-radius: 100px; padding: 2px 8px; font-size: 10px; font-weight: 600; }
+.at-ui-header { background: var(--surface); padding: 5px 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
+.at-ui-header-title { font-size: 10px; font-weight: 700; color: var(--text); }
+.at-ui-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Animation: typing text */
+@keyframes type-in { from { width: 0; opacity: 0; } to { opacity: 1; } }
+@keyframes fade-in-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse-green { 0%,100% { background: #D1FAE5; color: #065F46; } 50% { background: #6EE7B7; color: #064E3B; } }
+@keyframes bar-grow { from { width: 0; } to { width: var(--target-w); } }
+@keyframes status-cycle {
+  0%,30% { content: "Requested"; background: #FEF3C7; color: #92400E; }
+  40%,65% { content: "In Review"; background: #EFF6FF; color: #1e3a5f; }
+  75%,100% { content: "Delivered ✓"; background: #D1FAE5; color: #065F46; }
+}
+@keyframes arrow-pulse { 0%,100% { opacity: 0.3; transform: translateX(0); } 50% { opacity: 1; transform: translateX(4px); } }
+@keyframes number-tick { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes mirror-appear { 0%,40% { opacity: 0; transform: scaleX(0); transform-origin: left; } 50%,100% { opacity: 1; transform: scaleX(1); } }
+@keyframes check-pop { 0%,70% { opacity: 0; transform: scale(0); } 80% { transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes row-slide { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ANIM 1: Campaign → Creative — brief routing */
+.anim-brief .at-record {
+  margin: 8px 10px 4px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 6px; overflow: hidden;
+  animation: fade-in-up 0.5s ease 0.2s both;
+}
+.anim-brief .field-1 { animation: slide-in-right 0.4s ease 0.6s both; }
+.anim-brief .field-2 { animation: slide-in-right 0.4s ease 1.0s both; }
+.anim-brief .field-3 { animation: slide-in-right 0.4s ease 1.4s both; }
+.anim-brief .arrow-row { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; font-size: 10px; color: var(--blue); font-weight: 600; animation: fade-in-up 0.4s ease 1.9s both; }
+.anim-brief .arrow-icon { animation: arrow-pulse 1s ease 2.0s infinite; }
+
+/* ANIM 2: Campaign → Content — calendar mirror */
+.anim-calendar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; height: 120px; }
+.cal-col { display: flex; flex-direction: column; }
+.cal-col-header { padding: 4px 8px; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.cal-block { margin: 6px 6px 0; height: 22px; border-radius: 4px; border-left: 3px solid; padding: 3px 6px; font-size: 9px; font-weight: 600; }
+.cal-block-1 { background: var(--blue-light); border-color: var(--blue); color: var(--blue); animation: fade-in-up 0.4s ease 0.3s both; }
+.cal-block-2 { background: #FEF3C7; border-color: var(--yellow); color: #92400E; animation: fade-in-up 0.4s ease 0.7s both; }
+.cal-mirror-1 { background: var(--teal-light); border-color: var(--teal); color: #065F46; animation: mirror-appear 0.5s ease 1.1s both; }
+.cal-mirror-2 { background: var(--teal-light); border-color: var(--teal); color: #065F46; animation: mirror-appear 0.5s ease 1.5s both; }
+.cal-sync-arrow { display: flex; align-items: center; justify-content: center; width: 24px; font-size: 14px; color: var(--teal); animation: arrow-pulse 1.2s ease 1.2s infinite; align-self: center; }
+
+/* ANIM 3: Campaign → Ops — bar chart auto-updates */
+.anim-chart { padding: 8px 10px; }
+.chart-title { font-size: 9px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+.chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 60px; }
+.chart-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+.chart-bar { width: 100%; border-radius: 3px 3px 0 0; transition: height 0.6s ease; }
+.chart-bar-b1 { background: var(--blue-light); height: 30px; animation: none; }
+.chart-bar-b2 { background: var(--blue-light); height: 45px; }
+.chart-bar-b3 { background: var(--blue); height: 35px; animation: bar-grow 0.8s ease 0.8s both; --target-w: 100%; }
+.chart-bar-b4 { background: var(--blue); height: 52px; animation: bar-grow 0.8s ease 1.2s both; }
+.chart-label { font-size: 8px; color: var(--text-light); }
+.chart-live-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 600; color: var(--teal); background: var(--teal-light); border-radius: 100px; padding: 2px 8px; margin-top: 6px; animation: fade-in-up 0.4s ease 1.8s both; }
+.chart-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); animation: pulse 1s ease infinite; }
+
+/* ANIM 4: Creative ↔ Content — asset status flip */
+.anim-asset { padding: 8px 10px; }
+.asset-record { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; animation: fade-in-up 0.4s ease 0.2s both; }
+.asset-status-wrap { padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; }
+.asset-status { border-radius: 100px; padding: 3px 10px; font-size: 10px; font-weight: 600; }
+.status-req { background: #FEF3C7; color: #92400E; animation: fade-in-up 0s ease 0.5s both; }
+.status-rev { background: var(--blue-light); color: var(--blue); animation: fade-in-up 0.3s ease 1.5s both; display: none; }
+.status-done { background: #D1FAE5; color: #065F46; animation: fade-in-up 0.3s ease 2.5s both; display: none; }
+.asset-check { font-size: 16px; animation: check-pop 0.4s ease 2.6s both; opacity: 0; }
+
+/* ANIM 5: Creative → Ops — compliance auto-check */
+.anim-compliance { padding: 8px 10px; }
+.comp-record { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; animation: fade-in-up 0.4s ease 0.2s both; }
+.comp-field-wrap { padding: 5px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.comp-checking { font-size: 10px; color: var(--text-muted); font-style: italic; animation: fade-in-up 0.3s ease 0.8s both; }
+.comp-approved { font-size: 10px; font-weight: 600; color: #065F46; background: #D1FAE5; border-radius: 100px; padding: 2px 10px; animation: check-pop 0.4s ease 1.8s both; opacity: 0; }
+.comp-badge { font-size: 10px; font-weight: 600; color: var(--blue); background: var(--blue-light); border-radius: 100px; padding: 2px 10px; }
+
+/* ANIM 6: Content → Ops — publish auto-logs */
+.anim-publish { padding: 6px 8px; }
+.pub-record { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 6px; animation: fade-in-up 0.4s ease 0.2s both; }
+.pub-linked { background: var(--teal-light); border: 1px solid rgba(0,169,143,0.2); border-radius: 6px; overflow: hidden; animation: slide-in-right 0.5s ease 1.4s both; opacity: 0; animation-fill-mode: both; }
+
+/* ANIM 7: Ops → Sales — MQL handoff */
+.anim-mql { padding: 8px 10px; }
+.mql-record { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; animation: fade-in-up 0.4s ease 0.2s both; }
+.mql-row { padding: 4px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.mql-row-1 { animation: slide-in-right 0.3s ease 0.5s both; opacity: 0; animation-fill-mode: both; }
+.mql-row-2 { animation: slide-in-right 0.3s ease 0.8s both; opacity: 0; animation-fill-mode: both; }
+.mql-row-3 { animation: slide-in-right 0.3s ease 1.1s both; opacity: 0; animation-fill-mode: both; }
+.mql-handed { animation: check-pop 0.4s ease 1.6s both; opacity: 0; animation-fill-mode: both; }
+.score-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--teal)); animation: bar-grow 0.6s ease 0.9s both; --target-w: 75%; width: 0; }
+
+/* ANIM 8: Campaign ↔ Sales — bidirectional sync */
+.anim-sync { display: grid; grid-template-columns: 1fr 20px 1fr; gap: 0; height: 120px; padding: 8px 6px; align-items: center; }
+.sync-panel { background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; height: 100%; }
+.sync-panel-header { padding: 4px 8px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 9px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.sync-row { padding: 3px 8px; border-bottom: 1px solid var(--border); font-size: 9px; color: var(--text-mid); display: flex; justify-content: space-between; align-items: center; }
+.sync-num { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 600; color: var(--text); }
+.sync-num-update { animation: number-tick 0.3s ease 1.2s both; }
+.sync-arrow-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; color: var(--blue); }
+.sync-arr-up { animation: arrow-pulse 1s ease 1.3s infinite; }
+.sync-arr-dn { animation: arrow-pulse 1s ease 1.6s infinite; }
+
+.fade-up{animation:fadeup 0.45s ease forwards;}
+.section-divider{height:1px;background:var(--border);}
+
+@media(max-width:900px){
+  .calc-grid{grid-template-columns:1fr;}
+  .map-layout{grid-template-columns:1fr;}
+  .toolkit-grid{grid-template-columns:1fr;}
+  .fn-grid{grid-template-columns:repeat(3,1fr);}
+  .nav-steps{display:none;}
+  .hero,.calc-page,.map-page,.toolkit-page,.card-page{padding-left:20px;padding-right:20px;}
+  .output-card{position:static;}
+  .share-btn-row{flex-direction:column;}
+  .dl-body{grid-template-columns:1fr;}
+  .map-cta-box{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-logo" href="#">
+    <svg class="nav-logo-svg" viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="7" y="4" fill="url(#airtable-grad)"/>
+      <defs>
+        <linearGradient id="airtable-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2D7DD2"/>
+          <stop offset="50%" stop-color="#00C9B1"/>
+          <stop offset="100%" stop-color="#7B61FF"/>
+        </linearGradient>
+      </defs>
+      <text x="8" y="24" font-size="16" fill="white" font-weight="700" font-family="sans-serif">⬡</text>
+      <text x="42" y="26" font-size="18" fill="#0F172A" font-weight="700" font-family="'DM Sans',sans-serif" letter-spacing="-0.3">Airtable</text>
+    </svg>
+  </a>
+  <div class="nav-steps">
+    <button class="nav-step active" onclick="showSection('calculator')">
+      <div class="nav-step-num">1</div>Calculate
+    </button>
+    <button class="nav-step locked" id="tab-map" onclick="showSection('map')">
+      <div class="nav-step-num">2</div>Activation Map
+    </button>
+    <button class="nav-step locked" id="tab-toolkit" onclick="showSection('toolkit')">
+      <div class="nav-step-num">3</div>Adoption Plan
+    </button>
+    <button class="nav-step locked" id="tab-card" onclick="showSection('card')">
+      <div class="nav-step-num">⊕</div>Agent Cards
+    </button>
+  </div>
+  <button class="submit-btn" style="width:auto;padding:10px 22px;font-size:14px;" onclick="showSection('calculator')">Get my plan</button>
+</nav>
+
+<!-- ════ CALCULATOR ════ -->
+<div id="section-calculator" class="section active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow"><div class="hero-dot"></div>For Marketing Leaders</div>
+      <h1 class="hero-title">Your marketing team,<br><em>fully activated.</em></h1>
+      <p class="hero-sub">Let's see how many working hours you're leaving on the table. Share more about your team and we'll show you how Airtable works across your org — and get these workflows operational in 30 days or less. Your team each gets a personal Agent Card showing exactly what AI will own on their behalf — no developer, no IT ticket, no waiting.</p>
+    </div>
+  </div>
+
+  <div class="calc-page">
+    <div class="calc-grid">
+      <!-- LEFT: FORM -->
+      <div>
+
+        <!-- 1. MAP YOUR TEAM -->
+        <div class="form-card">
+          <div class="form-card-title">Map your team</div>
+          <div class="form-card-sub">Set the size of each function. Your activation map will reflect your actual org structure.</div>
+          <div class="stepper-grid">
+            <div class="stepper-row">
+              <div class="stepper-label"><div class="sdot" style="background:#1F6FEB"></div>Campaign / Demand Gen</div>
+              <div class="stepper-controls">
+                <button class="sbtn" onclick="changeVal('campaign',-1)">−</button>
+                <div class="sval" id="val-campaign">5</div>
+                <button class="sbtn" onclick="changeVal('campaign',1)">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <div class="stepper-label"><div class="sdot" style="background:#F5A623"></div>Creative</div>
+              <div class="stepper-controls">
+                <button class="sbtn" onclick="changeVal('creative',-1)">−</button>
+                <div class="sval" id="val-creative">4</div>
+                <button class="sbtn" onclick="changeVal('creative',1)">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <div class="stepper-label"><div class="sdot" style="background:#00A98F"></div>Content</div>
+              <div class="stepper-controls">
+                <button class="sbtn" onclick="changeVal('content',-1)">−</button>
+                <div class="sval" id="val-content">3</div>
+                <button class="sbtn" onclick="changeVal('content',1)">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <div class="stepper-label"><div class="sdot" style="background:#7B61FF"></div>Marketing Ops</div>
+              <div class="stepper-controls">
+                <button class="sbtn" onclick="changeVal('ops',-1)">−</button>
+                <div class="sval" id="val-ops">3</div>
+                <button class="sbtn" onclick="changeVal('ops',1)">+</button>
+              </div>
+            </div>
+            <div class="stepper-row">
+              <div class="stepper-label"><div class="sdot" style="background:#E8604C"></div>Sales (aligned)</div>
+              <div class="stepper-controls">
+                <button class="sbtn" onclick="changeVal('sales',-1)">−</button>
+                <div class="sval" id="val-sales">8</div>
+                <button class="sbtn" onclick="changeVal('sales',1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. QUANTIFY THE FRICTION -->
+        <div class="form-card">
+          <div class="form-card-title">Where is trust costing you time?</div>
+          <div class="form-card-sub">Agents can execute complex, hours-long tasks — but only when they have structured data to reason across and humans who trust the output. Tell us where your team is still babysitting work that should run itself.</div>
+
+          <div class="pill-group">
+            <!-- Q1: Fragmentation -->
+            <div class="pill-question">
+              <div class="pill-q-label">
+                <span class="pill-q-tag" style="background:var(--blue-light);color:var(--blue)">Data fragmentation</span>
+              </div>
+              <div class="pill-q-sub">How many tools does your campaign data currently live across? Agents can't reason across fragmented context — they need one structured source of truth.</div>
+              <div class="pill-options">
+                <div class="pill" onclick="selectPill('tools','1-3',1.5,this)">1–3 tools</div>
+                <div class="pill selected" onclick="selectPill('tools','4-7',3.5,this)">4–7 tools</div>
+                <div class="pill" onclick="selectPill('tools','8-12',6.0,this)">8–12 tools</div>
+                <div class="pill" onclick="selectPill('tools','12+',9.0,this)">12+ tools</div>
+              </div>
+            </div>
+
+            <!-- Q2: IT bottleneck -->
+            <div class="pill-question">
+              <div class="pill-q-label">
+                <span class="pill-q-tag" style="background:var(--yellow-light);color:#92400E">Deployment bottlenecks</span>
+              </div>
+              <div class="pill-q-sub">How often does your team wait on IT or Engineering to build or update a workflow? Domain experts should be able to deploy agents themselves — without a ticket.</div>
+              <div class="pill-options">
+                <div class="pill" onclick="selectPill('it','rarely',0.5,this)">Rarely</div>
+                <div class="pill selected" onclick="selectPill('it','monthly',2.0,this)">Monthly</div>
+                <div class="pill" onclick="selectPill('it','weekly',4.5,this)">Weekly</div>
+                <div class="pill" onclick="selectPill('it','daily',8.0,this)">Daily</div>
+              </div>
+            </div>
+
+            <!-- Q3: Governance gap -->
+            <div class="pill-question">
+              <div class="pill-q-label">
+                <span class="pill-q-tag" style="background:var(--purple-light);color:#4C1D95">Governance gaps</span>
+              </div>
+              <div class="pill-q-sub">How much time does your team spend manually checking and correcting AI or automation output before acting on it? Without observability, every agent needs a babysitter.</div>
+              <div class="pill-options">
+                <div class="pill" onclick="selectPill('gov','minimal',0.5,this)">Minimal review</div>
+                <div class="pill selected" onclick="selectPill('gov','some',2.5,this)">Some checking</div>
+                <div class="pill" onclick="selectPill('gov','heavy',5.0,this)">Heavy review</div>
+                <div class="pill" onclick="selectPill('gov','constant',8.5,this)">Constant oversight</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. LEAD FORM -->
+        <div class="form-card">
+          <div class="form-card-title">Let's personalize your adoption plan</div>
+          <div class="form-card-sub">Tell us about you</div>
+          <div class="field-row">
+            <div>
+              <div class="field-label">First Name <span class="req">*</span></div>
+              <input type="text" class="field-input" id="f-first" placeholder="Sarah">
+            </div>
+            <div>
+              <div class="field-label">Last Name <span class="req">*</span></div>
+              <input type="text" class="field-input" id="f-last" placeholder="Chen">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Work Email <span class="req">*</span></div>
+            <input type="email" class="field-input" id="f-email" placeholder="sarah@company.com">
+          </div>
+          <div class="field">
+            <div class="field-label">Phone Number <span class="req">*</span></div>
+            <input type="tel" class="field-input" id="f-phone" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="field-row">
+            <div>
+              <div class="field-label">Company Name <span class="req">*</span></div>
+              <input type="text" class="field-input" id="f-company" placeholder="Acme Corp" oninput="updateCompanyDisplay()">
+            </div>
+            <div>
+              <div class="field-label">Job Title <span class="req">*</span></div>
+              <input type="text" class="field-input" id="f-title" placeholder="VP of Marketing">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Country <span class="req">*</span></div>
+            <select class="field-input field-select" id="f-country">
+              <option value="">Select country</option>
+              <option>United States</option><option>United Kingdom</option><option>Canada</option>
+              <option>Australia</option><option>Germany</option><option>France</option>
+              <option>Singapore</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">How can our team help? <span class="req">*</span></div>
+            <select class="field-input field-select" id="f-help">
+              <option value="">Select one</option>
+              <option>Upgrade to Business or Enterprise Scale</option>
+              <option>Request a Sales Demo</option>
+              <option>Billing &amp; Invoicing</option>
+              <option>Technical &amp; Product Support</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:24px;">
+            <div class="field-label">How are you looking to use Airtable?</div>
+            <textarea class="field-input field-textarea" id="f-use" placeholder="Tell us about your marketing workflows..."></textarea>
+          </div>
+          <button class="submit-btn" onclick="submitCalc()">Generate my plan →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE OUTPUT -->
+      <div>
+        <div class="output-card">
+          <div class="output-card-title">Your execution opportunity</div>
+          <div class="output-card-sub">Updates as you adjust your team</div>
+
+          <div class="output-hero">
+            <div class="output-campaigns" id="out-campaigns">—<span> campaigns/quarter</span></div>
+            <div class="output-campaigns-label" id="out-campaigns-label">Adjust your team above to see your number</div>
+            <div class="output-hours-wrap">
+              <div class="output-hours" id="out-hours">— hrs</div>
+              <div class="output-hours-label">of execution time lost per week</div>
+            </div>
+          </div>
+
+          <div id="out-trust-section" style="display:none">
+            <div class="output-trust-label">Where agents could take over</div>
+            <div class="trust-metric">
+              <div class="trust-dot" style="background:var(--blue)"></div>
+              <div class="trust-content">
+                <div class="trust-title">Fragmented data</div>
+                <div class="trust-desc">Agents can't reason across your stack without a shared record</div>
+              </div>
+              <div class="trust-hrs" id="trust-hrs-1">—</div>
+            </div>
+            <div class="trust-metric">
+              <div class="trust-dot" style="background:var(--yellow)"></div>
+              <div class="trust-content">
+                <div class="trust-title">Deployment bottlenecks</div>
+                <div class="trust-desc">Hours lost waiting on IT when your team should self-serve</div>
+              </div>
+              <div class="trust-hrs" id="trust-hrs-2">—</div>
+            </div>
+            <div class="trust-metric">
+              <div class="trust-dot" style="background:var(--purple)"></div>
+              <div class="trust-content">
+                <div class="trust-title">Governance gaps</div>
+                <div class="trust-desc">Time spent babysitting agents that should run autonomously</div>
+              </div>
+              <div class="trust-hrs" id="trust-hrs-3">—</div>
+            </div>
+          </div>
+
+          <div class="output-note" id="out-note" style="display:none;">
+            Submit your details to unlock your personalized activation map and 30-day adoption plan.
+          </div>
+          <div class="output-placeholder" id="out-placeholder">
+            <div class="output-placeholder-icon">📊</div>
+            Start filling in your team to see your execution opportunity
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MAP ════ -->
+<div id="section-map" class="section">
+  <div class="map-page">
+    <div class="sec-eyebrow">Your Activation Map</div>
+    <h2 class="sec-title" id="map-title">How Airtable activates your team</h2>
+    <p class="sec-sub">Click any node to see within-team agents. Click any connection to see how Airtable connects those two functions. Your node sizes reflect your actual team structure.</p>
+
+    <div class="map-layout">
+      <div>
+        <div class="map-container">
+          <svg class="map-svg" viewBox="0 0 520 480" id="map-svg">
+            <defs>
+              <filter id="glow-blue"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="glow-teal"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g id="conn-layer"></g>
+            <g id="center-layer">
+              <circle cx="260" cy="240" r="58" fill="white" stroke="#E5E7EB" stroke-width="1.5"/>
+              <circle cx="260" cy="240" r="52" fill="white"/>
+              <circle cx="260" cy="240" r="58" fill="rgba(31,111,235,0.04)" class="center-pulse" style="animation:center-pulse 3s ease infinite"/>
+              <text x="260" y="233" text-anchor="middle" font-family="'DM Sans',sans-serif" font-size="11" font-weight="700" fill="#6B7280">Airtable</text>
+              <text x="260" y="249" text-anchor="middle" font-family="'Playfair Display',serif" font-size="13" font-weight="700" fill="#0F172A">Operational</text>
+              <text x="260" y="264" text-anchor="middle" font-family="'Playfair Display',serif" font-size="13" font-weight="400" fill="#0F172A" font-style="italic">Surface</text>
+            </g>
+            <g id="node-layer"></g>
+          </svg>
+        </div>
+
+        <style>
+          @keyframes center-pulse{0%,100%{opacity:0.04}50%{opacity:0.12}}
+        </style>
+      </div>
+
+      <div class="detail-panel" id="detail-panel">
+        <div class="dp-placeholder">
+          <div class="dp-placeholder-icon">👆</div>
+          <div class="dp-placeholder-text">Click a team node or connection line to explore agent use cases</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Make this a reality CTA -->
+    <div class="map-cta-box">
+      <div class="map-cta-text">
+        <h3>Make this map a reality</h3>
+        <p>Your activation plan includes a 30-day rollout calendar, Omni migration prompts for your stack, and a unique link to send your team — everything you need to go from map to deployed.</p>
+      </div>
+      <button class="map-cta-btn" onclick="showSection('toolkit')">View my adoption plan →</button>
+    </div>
+
+    <div class="next-guide">
+      <span>Next:</span>
+      <button class="next-guide-btn" onclick="showSection('toolkit')">📋 Your 30-day adoption plan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TOOLKIT ════ -->
+<div id="section-toolkit" class="section">
+  <div class="toolkit-page">
+    <div class="sec-eyebrow">Your Adoption Plan</div>
+    <h2 class="sec-title">From decision to deployed<br>in 30 days.</h2>
+    <p class="sec-sub">A rollout calendar built in Airtable, Omni migration prompts for your stack, and a unique team link — everything you need to go from yes to fully adopted.</p>
+
+    <div class="toolkit-grid">
+
+      <!-- Executive Summary Email -->
+      <div class="toolkit-card" style="grid-column:1/-1;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1F6FEB,#00A98F);"></div>
+        <div class="toolkit-card-icon">✉️</div>
+        <div class="toolkit-card-title">Get your CMO Onboard</div>
+        <div class="toolkit-card-desc">A ready-to-send email summarizing your calculator results for your CMO. Personalized to your team size and friction data.</div>
+        <div id="exec-email-wrap" style="background:var(--off);border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden;">
+          <div style="background:#F8F9FC;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:#6B7280;letter-spacing:0.06em;text-transform:uppercase;">Email Draft</div>
+            <button onclick="copyExecEmail()" style="background:var(--blue);color:white;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 16px;border-radius:6px;border:none;cursor:pointer;">Copy email</button>
+          </div>
+          <div style="padding:20px 24px;">
+            <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:#6B7280;margin-bottom:4px;"><strong style="color:#0F172A;">To:</strong> [CMO Name]</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:#6B7280;margin-bottom:4px;"><strong style="color:#0F172A;">From:</strong> [Your Name]</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:#6B7280;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border);"><strong style="color:#0F172A;">Subject:</strong> <span id="email-subject">Why I think we need Airtable — and what it means for the team</span></div>
+            <div id="exec-email-body" style="font-family:'DM Sans',sans-serif;font-size:14px;color:#374151;line-height:1.8;white-space:pre-wrap;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share link — full width -->
+      <div class="share-card">
+        <div class="share-card-title">Onboard your Team</div>
+        <div class="share-card-desc">Share this with your team. Each person enters their name and function, gets their personal Agent Card — showing exactly what AI will own on their behalf. Every workflow in this map can be built by your team using Omni, Airtable's plain-language interface. No developer required, no IT ticket filed.</div>
+        <div class="share-link-row">
+          <div class="share-link-box" id="share-link-box">https://airtable.com/activate/your-company</div>
+          <button class="share-cta" onclick="copyLink()">Copy link</button>
+        </div>
+        <div class="share-msg">"Hey team — we're activating Airtable and I want it to feel real from day one. Click this link, enter your name and team, and get your personal Agent Card. It shows exactly what AI will be doing on your behalf so you can focus on the work that actually matters."</div>
+      </div>
+
+
+      <!-- Calendar -->
+      <div class="toolkit-card">
+        <div class="toolkit-card-icon">📅</div>
+        <div class="toolkit-card-title">30-Day Rollout Calendar</div>
+        <div class="toolkit-card-desc">Click any event to reveal its embedded Omni prompt — paste directly into Omni to execute that stage of your rollout.</div>
+        <div class="at-calendar">
+          <div class="at-cal-header">
+            <div class="at-cal-title">Marketing OS Rollout — 30 Days</div>
+            <div class="at-cal-nav">
+              <button class="at-cal-btn">‹</button>
+              <button class="at-cal-btn">›</button>
+            </div>
+          </div>
+          <div class="at-cal-days">
+            <div class="at-day-header">Week 1</div>
+            <div class="at-day-header">Week 2</div>
+            <div class="at-day-header">Week 3</div>
+            <div class="at-day-header">Week 4</div>
+            <div class="at-day">
+              <div class="at-day-num">Days 1–7</div>
+              <div class="at-event" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Audit your stack</div>
+                <div class="at-event-prompt">Review this list of tools and generate a migration priority order based on which data is most used across teams: [list your tools]</div>
+              </div>
+              <div class="at-event teal" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Set up Marketing OS base</div>
+                <div class="at-event-prompt">Build a base for a marketing team with Campaign, Creative, Content, Ops, and Sales functions. Include a shared campaign tracker, asset queue, and reporting view.</div>
+              </div>
+            </div>
+            <div class="at-day">
+              <div class="at-day-num">Days 8–14</div>
+              <div class="at-event yellow" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Migrate first dataset</div>
+                <div class="at-event-prompt">I'm migrating campaign data from [tool]. Generate field mapping recommendations for our Airtable base and flag any data needing cleaning before import.</div>
+              </div>
+              <div class="at-event" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">First cross-team agent</div>
+                <div class="at-event-prompt">Set up an automation that routes a new campaign brief to Creative with full context attached — including audience, timeline, deliverables, and campaign goal.</div>
+              </div>
+            </div>
+            <div class="at-day">
+              <div class="at-day-num">Days 15–21</div>
+              <div class="at-event purple" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Onboard Creative & Ops</div>
+                <div class="at-event-prompt">Create an onboarding checklist for a Creative team new to Airtable — their first 5 tasks, common workflows, and how to request assets from the shared queue.</div>
+              </div>
+              <div class="at-event teal" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Deploy first Field Agent</div>
+                <div class="at-event-prompt">Build a Field Agent that automatically enriches new campaign records with performance benchmarks from our historical data and flags budget anomalies.</div>
+              </div>
+            </div>
+            <div class="at-day">
+              <div class="at-day-num">Days 22–30</div>
+              <div class="at-event" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Full team go-live</div>
+                <div class="at-event-prompt">Generate a weekly summary automation that pulls activity across all five team views and sends a plain-English digest every Friday morning.</div>
+              </div>
+              <div class="at-event yellow" onclick="this.classList.toggle('open')">
+                <div class="at-event-title">Report results to CEO</div>
+                <div class="at-event-prompt">Analyze this month's activity data and write a 3-paragraph executive summary — cover adoption rate, top workflows deployed, and estimated time reclaimed.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Migration prompts -->
+      <div class="toolkit-card">
+        <div class="toolkit-card-icon">⚡</div>
+        <div class="toolkit-card-title">Omni Migration Prompts</div>
+        <div class="toolkit-card-desc">Paste each prompt directly into Omni to migrate your data without manual entry.</div>
+        <div class="prompt-list" id="prompt-list"></div>
+      </div>
+
+    </div>
+
+
+      <!-- EXECUTIVE SUMMARY EMAIL -->
+      <div class="share-card" id="exec-summary-card" style="margin-top:24px;">
+        <div class="share-card-title">📧 Your CMO email draft</div>
+        <div class="share-card-desc">Based on your calculator inputs, here's a ready-to-send executive summary. Edit and send directly to your leadership to make the case for Airtable.</div>
+        <div id="exec-email-body" style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px 24px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-mid);line-height:1.8;white-space:pre-wrap;margin-bottom:14px;min-height:200px;"></div>
+        <div style="display:flex;gap:10px;">
+          <button class="share-cta" onclick="copyExecEmail()" style="flex:1;">Copy email</button>
+          <button class="share-cta" style="flex:1;background:var(--teal);" onclick="window.location.href='mailto:?subject=Making%20the%20case%20for%20Airtable&body='+encodeURIComponent(document.getElementById('exec-email-body').textContent)">Open in Mail</button>
+        </div>
+      </div>
+
+    <div class="next-guide">
+      <span>Next:</span>
+      <button class="next-guide-btn" onclick="showSection('card')">🎴 Get your team's Agent Cards →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ AGENT CARDS ════ -->
+<div id="section-card" class="section">
+  <div class="card-page">
+    <div class="card-intro">
+      <h2 class="card-greeting">Your agent is<br>ready to meet you.</h2>
+      <p class="card-greeting-sub">Enter your name, pick your function, get your card.</p>
+    </div>
+
+    <div class="card-name-wrap">
+      <input type="text" class="card-name-input" id="agent-name" placeholder="Your name" oninput="renderCard()">
+    </div>
+
+    <div class="fn-grid" id="fn-grid"></div>
+
+    <div class="dl-wrap" id="dl-wrap">
+      <div class="dl-card" id="dl-card">
+        <div class="dl-header" id="dl-header">
+          <div class="dl-header-left">
+            <div class="dl-state">FIELD AGENT CREDENTIAL</div>
+            <div class="dl-title-text" id="dl-fn-label">CAMPAIGN DIVISION</div>
+          </div>
+          <div class="dl-logo-area">
+            <div class="dl-logo-cube">⬡</div>
+            <div class="dl-logo-text">Airtable</div>
+          </div>
+        </div>
+        <div class="dl-body">
+          <div class="dl-creature-wrap">
+            <canvas class="dl-creature" id="creature-canvas" width="110" height="110"></canvas>
+            <div class="dl-creature-label">Agent Species</div>
+            <div class="dl-creature-name" id="creature-name">Orbit</div>
+          </div>
+          <div class="dl-info">
+            <div class="dl-name" id="dl-name">Your Name</div>
+            <div class="dl-agent-title" id="dl-agent-title">Campaign Intelligence Agent</div>
+            <div class="dl-divider"></div>
+            <div class="dl-caps-label">This agent will own</div>
+            <div id="dl-caps"></div>
+          </div>
+        </div>
+        <div class="dl-footer">
+          <div class="dl-company" id="dl-company">Airtable</div>
+          <div class="dl-issued">ISSUED <span id="dl-date"></span></div>
+          <div class="dl-barcode">||| |||| ||| || ||||</div>
+        </div>
+      </div>
+
+      <div class="share-btns" style="margin-top:16px;">
+        <button class="share-btn-main" onclick="copyCardLink()">📋 Copy my Agent Card link</button>
+        <div class="share-btn-row">
+          <button class="share-btn-li" onclick="shareLinkedIn()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            Share on LinkedIn
+          </button>
+          <button class="share-btn-slack" onclick="shareSlack()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5.042 15.165a2.528 2.528 0 01-2.52 2.523A2.528 2.528 0 010 15.165a2.527 2.527 0 012.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 012.521-2.52 2.527 2.527 0 012.521 2.52v6.313A2.528 2.528 0 018.834 24a2.528 2.528 0 01-2.521-2.522v-6.313zm2.521-10.123a2.528 2.528 0 01-2.521-2.52A2.528 2.528 0 018.834 0a2.528 2.528 0 012.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 012.521 2.521 2.528 2.528 0 01-2.521 2.521H2.522A2.528 2.528 0 010 8.834a2.528 2.528 0 012.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 012.522-2.521A2.528 2.528 0 0124 8.834a2.528 2.528 0 01-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 01-2.523 2.521 2.527 2.527 0 01-2.52-2.521V2.522A2.527 2.527 0 0115.165 0a2.528 2.528 0 012.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 012.523 2.522A2.528 2.528 0 0115.165 24a2.527 2.527 0 01-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 01-2.52-2.523 2.526 2.526 0 012.52-2.52h6.313A2.527 2.527 0 0124 15.165a2.528 2.528 0 01-2.522 2.523h-6.313z"/></svg>
+            Share in Slack
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const TEAM_DATA = {
+  campaign: { name:'Campaign', color:'#1F6FEB', emoji:'📊', pos:{x:260,y:80} },
+  creative:  { name:'Creative',  color:'#F5A623', emoji:'🎨', pos:{x:460,y:175} },
+  content:   { name:'Content',   color:'#00A98F', emoji:'✍️', pos:{x:390,y:400} },
+  ops:       { name:'Mktg Ops',  color:'#7B61FF', emoji:'⚙️', pos:{x:130,y:400} },
+  sales:     { name:'Sales',     color:'#E8604C', emoji:'🤝', pos:{x:60,y:175}  },
+};
+
+const CONNECTIONS = [
+  { a:'campaign', b:'creative', eyebrow:'Campaign → Creative', title:'Briefs delivered, context intact', desc:'New campaign briefs auto-route to Creative with every detail attached — audience, timeline, assets, goals. The brief meeting is gone. The work starts immediately.', agents:['Brief auto-routing','Asset request creation','Status sync'] },
+  { a:'campaign', b:'content',  eyebrow:'Campaign → Content',  title:'Priorities stay aligned, automatically', desc:'Campaign calendar syncs to the Content pipeline in real time. Both teams work from the same signal without a weekly alignment call.', agents:['Calendar sync','Priority alignment','Deadline alerts'] },
+  { a:'campaign', b:'ops',      eyebrow:'Campaign → Mktg Ops', title:'Attribution captured automatically', desc:'Campaign performance flows into Ops reporting the moment it happens. No manual pulls, no spreadsheet merges, no waiting until Monday.', agents:['Performance sync','Attribution logging','Report generation'] },
+  { a:'creative', b:'content',  eyebrow:'Creative ↔ Content',  title:'Assets requested, tracked, delivered', desc:'Content raises an asset request and Creative sees it instantly with full context. Revision cycles are tracked. Delivery is confirmed. No Slack threads required.', agents:['Asset intake','Revision tracking','Delivery confirmation'] },
+  { a:'creative', b:'ops',      eyebrow:'Creative → Mktg Ops', title:'Brand compliance built into the handoff', desc:'The moment an asset is delivered, a compliance check runs automatically. Governance happens at the handoff — not as an afterthought.', agents:['Compliance checking','Brand governance','Approval routing'] },
+  { a:'content',  b:'ops',      eyebrow:'Content → Mktg Ops',  title:'Every publish becomes a data point', desc:'Published content auto-logs to performance tracking with campaign attribution attached. The dots connect themselves.', agents:['Publish logging','Attribution linking','Performance tracking'] },
+  { a:'ops',      b:'sales',    eyebrow:'Mktg Ops → Sales',    title:'Handoffs that carry everything', desc:'MQL handoffs arrive with the full story — campaign source, engagement history, intent signals. Sales picks up exactly where Marketing left off.', agents:['Handoff packaging','Context preservation','CRM sync'] },
+  { a:'campaign', b:'sales',    eyebrow:'Campaign ↔ Sales',    title:'One signal, two teams, zero lag', desc:'Campaign performance and pipeline data sync in both directions. When a campaign spikes, Sales knows immediately. When deals stall, Marketing adjusts.', agents:['Pipeline signal sync','Campaign attribution','Joint reporting'] },
+];
+
+const NODE_AGENTS = {
+  campaign: { title:'Campaign / Demand Gen', agents:['Generates campaign briefs from a single line of context','Syncs status across all active channels without manual updates','Surfaces performance anomalies and budget overruns automatically','Manages campaign calendar and flags scheduling conflicts'] },
+  creative:  { title:'Creative Team',        agents:['Routes asset requests with full brief and priority attached','Tracks every revision cycle and flags bottlenecks before they block','Runs brand compliance checks before anything ships to market','Logs delivered assets to the central library automatically'] },
+  content:   { title:'Content Team',         agents:['Manages editorial calendar and surfaces scheduling conflicts','Turns a brief into a structured first draft in minutes','Logs every published piece to campaign performance tracking','Keeps content pipeline synced with campaign priorities in real time'] },
+  ops:       { title:'Marketing Ops',        agents:['Normalizes data from every tool in your stack into one record','Automates weekly reporting and sends it before anyone asks','Flags attribution gaps and data inconsistencies proactively','Tracks tool usage and surfaces redundancy across the stack'] },
+  sales:     { title:'Sales Team',           agents:['Packages MQL handoffs with every marketing touchpoint attached','Sequences follow-ups based on real campaign engagement signals','Keeps pipeline synced with active campaign performance','Generates joint pipeline reports for marketing-sales leadership'] },
+};
+
+const AGENT_CARDS = {
+  campaign: { title:'Campaign Intelligence Agent', color:'#1F6FEB', light:'#EFF6FF', species:'Orbit', caps:['Generates campaign briefs from a single line of context — no blank page, no briefing meeting','Syncs status across every active channel without a single manual update','Surfaces performance signals and budget anomalies before you ask for them'] },
+  creative:  { title:'Creative Flow Agent',         color:'#F5A623', light:'#FFFBEB', species:'Blaze', caps:['Routes every asset request with the full brief already attached','Tracks revision cycles and flags bottlenecks before they become blockers','Runs brand compliance checks automatically before anything ships to market'] },
+  content:   { title:'Content Velocity Agent',      color:'#00A98F', light:'#F0FDF9', species:'Quill', caps:['Manages your editorial calendar and flags every scheduling conflict','Turns a brief into a structured first draft in minutes, not hours','Logs every published piece to performance tracking automatically'] },
+  ops:       { title:'Operations Intelligence Agent',color:'#7B61FF', light:'#F5F3FF', species:'Cog',  caps:['Normalizes data across your entire marketing tool stack into one source of truth','Automates weekly reporting and distributes it before anyone has to ask','Flags attribution gaps and data inconsistencies before they become problems'] },
+  sales:     { title:'Revenue Acceleration Agent',  color:'#E8604C', light:'#FEF2F0', species:'Spark', caps:['Packages every MQL handoff with full campaign context — Sales never starts from scratch','Sequences follow-ups based on real campaign engagement signals','Keeps pipeline data synced with what Marketing is actively running'] },
+};
+
+// Pixel art creatures — 10x10 grids, each pixel is a color index
+// 0=transparent, 1=main, 2=accent, 3=white, 4=dark
+const CREATURES = {
+  campaign: { // Orbit — robot with antenna, blue
+    palette:['transparent','#1F6FEB','#93C5FD','#FFFFFF','#1e3a5f','#FFD166'],
+    grid:[
+      [0,0,0,0,2,0,0,0,0,0],
+      [0,0,0,0,1,0,0,0,0,0],
+      [0,0,1,1,1,1,1,1,0,0],
+      [0,1,2,3,3,3,3,2,1,0],
+      [0,1,3,4,3,3,4,3,1,0],
+      [0,1,3,3,3,3,3,3,1,0],
+      [0,1,2,5,3,3,5,2,1,0],
+      [0,1,1,1,1,1,1,1,1,0],
+      [0,0,1,0,1,1,0,1,0,0],
+      [0,0,2,0,2,2,0,2,0,0],
+    ]
+  },
+  creative: { // Blaze — star creature with big eyes, yellow
+    palette:['transparent','#F5A623','#FDE68A','#FFFFFF','#92400E','#E8604C'],
+    grid:[
+      [0,0,2,0,0,0,0,2,0,0],
+      [0,0,0,1,1,1,1,0,0,0],
+      [0,2,1,1,2,2,1,1,2,0],
+      [0,1,2,4,3,3,4,2,1,0],
+      [2,1,3,3,3,3,3,3,1,2],
+      [2,1,3,3,5,5,3,3,1,2],
+      [0,1,2,3,3,3,3,2,1,0],
+      [0,2,1,2,1,1,2,1,2,0],
+      [0,0,0,1,0,0,1,0,0,0],
+      [0,0,2,0,0,0,0,2,0,0],
+    ]
+  },
+  content: { // Quill — wise owl creature, teal
+    palette:['transparent','#00A98F','#6EE7D3','#FFFFFF','#064E3B','#FFD166'],
+    grid:[
+      [0,0,1,1,0,0,1,1,0,0],
+      [0,1,2,2,1,1,2,2,1,0],
+      [0,1,2,3,2,2,3,2,1,0],
+      [0,1,3,4,3,3,4,3,1,0],
+      [0,0,1,3,3,3,3,1,0,0],
+      [0,0,1,3,5,5,3,1,0,0],
+      [0,0,1,2,3,3,2,1,0,0],
+      [0,1,1,2,2,2,2,1,1,0],
+      [0,1,2,0,1,1,0,2,1,0],
+      [0,0,1,1,0,0,1,1,0,0],
+    ]
+  },
+  ops: { // Cog — precise robot with visor, purple
+    palette:['transparent','#7B61FF','#C4B5FD','#FFFFFF','#3B0764','#00A98F'],
+    grid:[
+      [0,0,1,0,0,0,0,1,0,0],
+      [0,1,2,1,1,1,1,2,1,0],
+      [1,2,2,2,2,2,2,2,2,1],
+      [1,2,5,5,5,5,5,5,2,1],
+      [1,2,5,4,5,5,4,5,2,1],
+      [1,2,2,2,2,2,2,2,2,1],
+      [0,1,2,3,4,4,3,2,1,0],
+      [0,1,2,2,2,2,2,2,1,0],
+      [0,0,1,0,1,1,0,1,0,0],
+      [0,0,2,0,2,2,0,2,0,0],
+    ]
+  },
+  sales: { // Spark — energetic fox/bolt creature, coral
+    palette:['transparent','#E8604C','#FCA5A5','#FFFFFF','#7F1D1D','#FFD166'],
+    grid:[
+      [0,0,0,1,0,0,1,0,0,0],
+      [0,0,1,2,1,1,2,1,0,0],
+      [0,1,2,2,2,2,2,2,1,0],
+      [0,1,2,4,3,3,4,2,1,0],
+      [0,1,3,3,3,3,3,3,1,0],
+      [0,1,3,5,3,3,5,3,1,0],
+      [0,1,2,3,2,2,3,2,1,0],
+      [0,0,1,2,3,3,2,1,0,0],
+      [0,0,1,0,2,2,0,1,0,0],
+      [0,0,2,0,0,0,0,2,0,0],
+    ]
+  }
+};
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+const st = {
+  unlocked: false,
+  company: 'Your Company',
+  vals: { campaign:5, creative:4, content:3, ops:3, sales:8 },
+  pillVals: { tools:3.5, it:2.0, gov:2.5 },
+  selectedFn: null,
+};
+
+// ══════════════════════════════════════
+// NAV
+// ══════════════════════════════════════
+function showSection(id) {
+  if (id === 'toolkit') { setTimeout(generateExecEmail, 50); }
+  if(['map','toolkit','card'].includes(id) && !st.unlocked) return;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-step').forEach(t=>t.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  const map={calculator:0,map:1,toolkit:2,card:3};
+  document.querySelectorAll('.nav-step')[map[id]]?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+// CALC
+// ══════════════════════════════════════
+function changeVal(key, delta) {
+  st.vals[key] = Math.max(1, Math.min(50, st.vals[key]+delta));
+  document.getElementById('val-'+key).textContent = st.vals[key];
+  updateOutput();
+}
+
+function selectPill(key, label, val, el) {
+  el.closest('.pill-options').querySelectorAll('.pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  st.pillVals[key] = val;
+  updateOutput();
+}
+
+function updateOutput() {
+  const total = Object.values(st.vals).reduce((a,b)=>a+b,0);
+  const weeklyHrs = Math.round((st.pillVals.tools + st.pillVals.it + st.pillVals.gov) * (total/10) * 10) / 10;
+  const campaigns = Math.round(weeklyHrs * 13 / 40 * 10) / 10;
+
+  document.getElementById('out-placeholder').style.display = 'none';
+  document.getElementById('out-trust-section').style.display = 'block';
+  document.getElementById('out-note').style.display = 'block';
+
+  document.getElementById('out-campaigns').innerHTML = campaigns + '<span> campaigns/qtr</span>';
+  document.getElementById('out-campaigns-label').textContent = `your team could be shipping — that's ${weeklyHrs} hours of execution time reclaimed per week`;
+  document.getElementById('out-hours').textContent = weeklyHrs + ' hrs/week';
+
+  const t1 = Math.round(st.pillVals.tools * (total/10) * 10)/10;
+  const t2 = Math.round(st.pillVals.it * (total/10) * 10)/10;
+  const t3 = Math.round(st.pillVals.gov * (total/10) * 10)/10;
+  document.getElementById('trust-hrs-1').textContent = t1 + ' hrs/wk';
+  document.getElementById('trust-hrs-2').textContent = t2 + ' hrs/wk';
+  document.getElementById('trust-hrs-3').textContent = t3 + ' hrs/wk';
+}
+
+function updateCompanyDisplay() {
+  st.company = document.getElementById('f-company').value || 'Your Company';
+  const slug = st.company.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  document.getElementById('share-link-box').textContent = `https://airtable.com/activate/${slug||'your-company'}`;
+}
+
+function submitCalc() {
+  const required = ['f-first','f-last','f-email','f-phone','f-company','f-title','f-country','f-help'];
+  for(const id of required){
+    if(!document.getElementById(id).value.trim()){
+      document.getElementById(id).focus();
+      document.getElementById(id).style.borderColor='#E8604C';
+      setTimeout(()=>document.getElementById(id).style.borderColor='',2000);
+      return;
+    }
+  }
+  const payload = {
+    firstName: document.getElementById('f-first').value,
+    lastName: document.getElementById('f-last').value,
+    email: document.getElementById('f-email').value,
+    phone: document.getElementById('f-phone').value,
+    company: document.getElementById('f-company').value,
+    title: document.getElementById('f-title').value,
+    country: document.getElementById('f-country').value,
+    helpType: document.getElementById('f-help').value,
+    useCase: document.getElementById('f-use').value,
+    teamSizes: st.vals,
+    frictionData: st.pillVals,
+  };
+  console.log('Marketo payload — replace with REST API call:', payload);
+  // TODO: fetch('https://app-xxx.marketo.com/index.php/leadCapture/save2', {method:'POST',body:JSON.stringify(payload)})
+
+  st.unlocked = true;
+  st.company = document.getElementById('f-company').value || 'Your Company';
+  ['tab-map','tab-toolkit','tab-card'].forEach(id=>{
+    document.getElementById(id).classList.remove('locked');
+  });
+  buildMap();
+  buildPrompts();
+  buildFunctionGrid();
+  updateShareLink();
+  document.getElementById('map-title').textContent = `How Airtable activates ${st.company}'s team`;
+  showSection('map');
+}
+
+// ══════════════════════════════════════
+// ACTIVATION MAP
+// ══════════════════════════════════════
+function buildMap() {
+  const connLayer = document.getElementById('conn-layer');
+  const nodeLayer = document.getElementById('node-layer');
+  connLayer.innerHTML=''; nodeLayer.innerHTML='';
+
+  // Draw connections
+  CONNECTIONS.forEach((c,idx)=>{
+    const a=TEAM_DATA[c.a].pos, b=TEAM_DATA[c.b].pos;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','conn-group'); g.setAttribute('id','conn-'+idx);
+
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);
+    line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+    line.setAttribute('class','conn-line');
+    line.setAttribute('stroke',TEAM_DATA[c.a].color);
+    line.setAttribute('opacity','0.35');
+    g.appendChild(line);
+
+    const hit=document.createElementNS('http://www.w3.org/2000/svg','line');
+    hit.setAttribute('x1',a.x);hit.setAttribute('y1',a.y);
+    hit.setAttribute('x2',b.x);hit.setAttribute('y2',b.y);
+    hit.setAttribute('class','conn-hit');
+    g.appendChild(hit);
+
+    g.addEventListener('click',()=>{
+      document.querySelectorAll('.conn-group').forEach(el=>el.classList.remove('active-conn'));
+      document.querySelectorAll('.map-node-group').forEach(el=>el.classList.remove('active-node'));
+      g.classList.add('active-conn');
+      showConnDetail(c);
+    });
+    connLayer.appendChild(g);
+  });
+
+  // Draw nodes
+  Object.entries(TEAM_DATA).forEach(([key,data])=>{
+    const size=Math.max(38,Math.min(58,30+(st.vals[key]||3)*2));
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','map-node-group');
+    g.setAttribute('id','nd-'+key);
+
+    // Pulse ring
+    const pulse=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    pulse.setAttribute('cx',data.pos.x);pulse.setAttribute('cy',data.pos.y);
+    pulse.setAttribute('r',size+6);pulse.setAttribute('fill',data.color);
+    pulse.setAttribute('opacity','0.15');pulse.setAttribute('class','pulse-ring');
+    g.appendChild(pulse);
+
+    // Shadow
+    const shadow=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    shadow.setAttribute('cx',data.pos.x);shadow.setAttribute('cy',data.pos.y+4);
+    shadow.setAttribute('r',size+1);shadow.setAttribute('fill','rgba(0,0,0,0.1)');
+    g.appendChild(shadow);
+
+    // Main
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',data.pos.x);circle.setAttribute('cy',data.pos.y);
+    circle.setAttribute('r',size);circle.setAttribute('fill',data.color);
+    circle.setAttribute('class','node-circle');
+    g.appendChild(circle);
+
+    // Emoji
+    const emoji=document.createElementNS('http://www.w3.org/2000/svg','text');
+    emoji.setAttribute('x',data.pos.x);emoji.setAttribute('y',data.pos.y-10);
+    emoji.setAttribute('text-anchor','middle');emoji.setAttribute('font-size','20');
+    emoji.textContent=data.emoji; g.appendChild(emoji);
+
+    // Name
+    const lbl=document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x',data.pos.x);lbl.setAttribute('y',data.pos.y+8);
+    lbl.setAttribute('text-anchor','middle');lbl.setAttribute('font-family','DM Sans,sans-serif');
+    lbl.setAttribute('font-size','11');lbl.setAttribute('font-weight','700');lbl.setAttribute('fill','white');
+    lbl.textContent=data.name; g.appendChild(lbl);
+
+    // Count
+    const cnt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    cnt.setAttribute('x',data.pos.x);cnt.setAttribute('y',data.pos.y+21);
+    cnt.setAttribute('text-anchor','middle');cnt.setAttribute('font-family','DM Mono,monospace');
+    cnt.setAttribute('font-size','9.5');cnt.setAttribute('fill','rgba(255,255,255,0.75)');
+    cnt.textContent=(st.vals[key]||3)+' ppl'; g.appendChild(cnt);
+
+    g.addEventListener('click',()=>{
+      document.querySelectorAll('.conn-group').forEach(el=>el.classList.remove('active-conn'));
+      document.querySelectorAll('.map-node-group').forEach(el=>el.classList.remove('active-node'));
+      g.classList.add('active-node');
+      showNodeDetail(key);
+    });
+    nodeLayer.appendChild(g);
+  });
+}
+
+
+const CONN_ANIMS = {
+  'campaign_creative': `
+    <div class="anim-brief">
+      <div class="at-ui-header">
+        <div class="at-ui-dot" style="background:#1F6FEB"></div>
+        <div class="at-ui-header-title">Q3 Launch Brief</div>
+      </div>
+      <div class="at-record">
+        <div class="at-ui-row field-1"><span class="at-ui-label">Audience</span><span class="at-ui-val">Mid-market SaaS decision makers</span></div>
+        <div class="at-ui-row field-2"><span class="at-ui-label">Deliverables</span><span class="at-ui-val">Hero banner, 3 social assets</span></div>
+        <div class="at-ui-row field-3"><span class="at-ui-label">Timeline</span><span class="at-ui-val">Due Oct 15</span></div>
+      </div>
+      <div class="arrow-row"><span class="arrow-icon">→</span> Routed to Creative Queue automatically</div>
+    </div>`,
+  'campaign_content': `
+    <div class="anim-calendar">
+      <div class="cal-col">
+        <div class="cal-col-header" style="color:#1F6FEB">Campaign Calendar</div>
+        <div class="cal-block cal-block-1">Q3 Product Launch</div>
+        <div class="cal-block cal-block-2">Demand Gen Push</div>
+      </div>
+      <div class="cal-sync-arrow">⇄</div>
+      <div class="cal-col">
+        <div class="cal-col-header" style="color:#00A98F">Content Pipeline</div>
+        <div class="cal-block cal-mirror-1">Q3 Product Launch</div>
+        <div class="cal-block cal-mirror-2">Demand Gen Push</div>
+      </div>
+    </div>`,
+  'campaign_ops': `
+    <div class="anim-chart">
+      <div class="chart-title">Campaign Performance — Live</div>
+      <div class="chart-bars">
+        <div class="chart-bar-wrap"><div class="chart-bar chart-bar-b1"></div><div class="chart-label">Aug</div></div>
+        <div class="chart-bar-wrap"><div class="chart-bar chart-bar-b2"></div><div class="chart-label">Sep</div></div>
+        <div class="chart-bar-wrap"><div class="chart-bar chart-bar-b3"></div><div class="chart-label">Oct</div></div>
+        <div class="chart-bar-wrap"><div class="chart-bar chart-bar-b4"></div><div class="chart-label">Now</div></div>
+      </div>
+      <div class="chart-live-tag"><div class="chart-live-dot"></div>Updating automatically</div>
+    </div>`,
+  'creative_content': `
+    <div class="anim-asset">
+      <div class="asset-record">
+        <div class="at-ui-row"><span class="at-ui-label">Asset</span><span class="at-ui-val">Hero Banner — Q3</span></div>
+        <div class="asset-status-wrap">
+          <span class="at-ui-label">Status</span>
+          <span class="asset-status status-req">Requested</span>
+          <span class="asset-status status-rev" style="display:none">In Review</span>
+          <span class="asset-status status-done" style="display:none">Delivered ✓</span>
+        </div>
+      </div>
+      <div class="asset-check" style="text-align:center;font-size:22px;opacity:0">✅</div>
+    </div>`,
+  'creative_ops': `
+    <div class="anim-compliance">
+      <div class="comp-record">
+        <div class="at-ui-header">
+          <div class="at-ui-dot" style="background:#F5A623"></div>
+          <div class="at-ui-header-title">Campaign Hero — Final</div>
+          <span class="comp-badge" style="margin-left:auto">Delivered</span>
+        </div>
+        <div class="comp-field-wrap">
+          <span class="at-ui-label">Brand Check</span>
+          <span class="comp-checking" style="opacity:0">Checking guidelines...</span>
+          <span class="comp-approved" style="opacity:0">✓ Approved</span>
+        </div>
+        <div class="at-ui-row"><span class="at-ui-label">Fonts</span><span class="at-ui-val" style="font-size:9px">Syne, DM Sans ✓</span></div>
+      </div>
+    </div>`,
+  'content_ops': `
+    <div style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:10px;font-weight:700;color:#0F172A;">AI for Marketers — Blog</span>
+        <span style="font-size:9px;font-weight:600;background:#D1FAE5;color:#065F46;border-radius:100px;padding:2px 8px;">Published ✓</span>
+      </div>
+      <div style="font-size:9px;color:#00A98F;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">↓ Performance data flowing back</div>
+      <div style="background:#F0FDF9;border:1px solid rgba(0,169,143,0.25);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:#00A98F;line-height:1;" id="counter-views">0</div>
+          <div style="font-size:9px;color:#6B7280;text-align:center;font-weight:500;">Page views</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:#00A98F;line-height:1;" id="counter-leads">0</div>
+          <div style="font-size:9px;color:#6B7280;text-align:center;font-weight:500;">Leads influenced</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:#00A98F;line-height:1;" id="counter-pipeline">$0</div>
+          <div style="font-size:9px;color:#6B7280;text-align:center;font-weight:500;">Pipeline touched</div>
+        </div>
+      </div>
+      <div style="font-size:9px;color:#9CA3AF;text-align:center;">No manual entry. Airtable connected the dots.</div>
+    </div>`,
+  'ops_sales': `
+    <div class="anim-mql">
+      <div class="mql-record">
+        <div class="at-ui-header"><div class="at-ui-dot" style="background:#7B61FF"></div><div class="at-ui-header-title">MQL — Acme Corp</div></div>
+        <div class="mql-row mql-row-1"><span class="at-ui-label">Campaign</span><span class="at-ui-val">Q3 Product Launch</span></div>
+        <div class="mql-row mql-row-2"><span class="at-ui-label">Intent Score</span><div style="flex:1;padding:0 8px"><div class="score-bar"></div></div><span style="font-size:9px;color:var(--blue)">75/100</span></div>
+        <div class="mql-row mql-row-3"><span class="at-ui-label">Touchpoints</span><span class="at-ui-val">Demo page, pricing ×3</span></div>
+        <div class="mql-row mql-handed"><span class="at-ui-tag" style="background:#D1FAE5;color:#065F46">→ Handed to Sales ✓</span></div>
+      </div>
+    </div>`,
+  'campaign_sales': `
+    <div class="anim-sync">
+      <div class="sync-panel">
+        <div class="sync-panel-header">Campaign</div>
+        <div class="sync-row"><span>Q3 Launch</span><span class="sync-num">2,847 clicks</span></div>
+        <div class="sync-row"><span>Demand Push</span><span class="sync-num sync-num-update">↑ 412</span></div>
+        <div class="sync-row"><span>MQLs</span><span class="sync-num">38</span></div>
+      </div>
+      <div class="sync-arrow-mid">
+        <span class="sync-arr-up">↑</span>
+        <span class="sync-arr-dn">↓</span>
+      </div>
+      <div class="sync-panel">
+        <div class="sync-panel-header">Pipeline</div>
+        <div class="sync-row"><span>New leads</span><span class="sync-num">38</span></div>
+        <div class="sync-row"><span>Contacted</span><span class="sync-num">24</span></div>
+        <div class="sync-row"><span>Demo booked</span><span class="sync-num sync-num-update">↑ 9</span></div>
+      </div>
+    </div>`,
+};
+
+function showConnDetail(c) {
+  const color=TEAM_DATA[c.a].color;
+  const anim=CONN_ANIMS[c.a+'_'+c.b] || '';
+  document.getElementById('detail-panel').innerHTML=`
+    ${anim ? `<div class="conn-anim">${anim}</div>` : ''}
+    <div class="dp-eyebrow" style="color:${color}">${c.eyebrow}</div>
+    <div class="dp-title">${c.title}</div>
+    <div class="dp-desc">${c.desc}</div>
+    <div class="dp-tags">${c.agents.map(a=>`<div class="dp-tag" style="border-color:${color}30;color:${color}">⚡ ${a}</div>`).join('')}</div>
+  `;
+  // Restart animations
+  const panel=document.getElementById('detail-panel');
+  panel.querySelectorAll('[style*="animation"],.conn-anim *').forEach(el=>{
+    el.style.animation='none'; el.offsetHeight; el.style.animation='';
+  });
+  // Handle status cycling for asset anim
+  if(c.a==='creative'&&c.b==='content') startAssetAnim();
+  if(c.a==='creative'&&c.b==='ops') startComplianceAnim();
+  if(c.a==='content'&&c.b==='ops') startContentOpsAnim();
+}
+
+function startAssetAnim(){
+  const req=document.querySelector('.status-req');
+  const rev=document.querySelector('.status-rev');
+  const done=document.querySelector('.status-done');
+  const check=document.querySelector('.asset-check');
+  if(!req) return;
+  req.style.display='inline';rev.style.display='none';done.style.display='none';
+  if(check) check.style.opacity='0';
+  setTimeout(()=>{req.style.display='none';rev.style.display='inline';},1500);
+  setTimeout(()=>{rev.style.display='none';done.style.display='inline';if(check)check.style.opacity='1';},2800);
+}
+
+function startComplianceAnim(){
+  const checking=document.querySelector('.comp-checking');
+  const approved=document.querySelector('.comp-approved');
+  if(!checking||!approved) return;
+  checking.style.opacity='0';approved.style.opacity='0';
+  setTimeout(()=>{checking.style.opacity='1';},800);
+  setTimeout(()=>{checking.style.opacity='0';approved.style.opacity='1';},1800);
+}
+
+function startContentOpsAnim(){
+  function countUp(elId, target, prefix, duration, delay){
+    setTimeout(()=>{
+      const el=document.getElementById(elId);
+      if(!el) return;
+      const start=Date.now();
+      const tick=()=>{
+        const p=Math.min(1,(Date.now()-start)/duration);
+        const val=Math.round(p*target);
+        el.textContent=(prefix||'')+val.toLocaleString();
+        if(p<1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, delay);
+  }
+  countUp('counter-views', 2847, '', 1200, 1000);
+  countUp('counter-leads', 38, '', 900, 1300);
+  countUp('counter-pipeline', 124000, '$', 1100, 1600);
+}
+
+function showNodeDetail(key) {
+  const d=NODE_AGENTS[key]; const color=TEAM_DATA[key].color;
+  document.getElementById('detail-panel').innerHTML=`
+    <div class="dp-eyebrow" style="color:${color}">${TEAM_DATA[key].name} — within-team agents</div>
+    <div class="dp-title">${d.title}</div>
+    <div class="dp-desc">Airtable Field Agents handle these workflows continuously — freeing your team to focus on the decisions that actually require their judgment.</div>
+    <div class="dp-tags">${d.agents.map(a=>`<div class="dp-tag" style="border-color:${color}30;color:${color}">⚡ ${a}</div>`).join('')}</div>
+  `;
+}
+
+// ══════════════════════════════════════
+// TOOLKIT
+// ══════════════════════════════════════
+const PROMPTS=[
+  {tool:'CRM (Salesforce, HubSpot)',text:"I'm importing contact and deal data from [CRM]. Map the following fields to our Airtable base and flag any data needing cleaning before import: [field list]"},
+  {tool:'Project Mgmt (Asana, Monday)',text:"I'm migrating active projects from [tool]. Create a matching project structure in Airtable preserving all status, owner, and due date fields."},
+  {tool:'Content (Notion, Confluence)',text:"I have content briefs in [tool]. Extract the key structured data (title, status, owner, publish date) and create Airtable records for each."},
+  {tool:'Analytics (GA, Amplitude)',text:"Set up a Field Agent that pulls weekly performance metrics from [analytics tool] and updates our campaign records automatically every Monday."},
+  {tool:'Ad Platforms (Google, Meta)',text:"Build an integration that syncs ad spend and performance from [platform] into our campaign tracking base weekly — including impressions, clicks, and CPC."},
+];
+
+function buildPrompts(){
+  const list=document.getElementById('prompt-list');
+  list.innerHTML='';
+  PROMPTS.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='prompt-item';
+    el.innerHTML=`<div class="prompt-tool">${p.tool}<button class="copy-btn" onclick="copyText('${p.text.replace(/'/g,"\\'")}',this)">Copy</button></div><div class="prompt-text">${p.text}</div>`;
+    list.appendChild(el);
+  });
+}
+
+function updateShareLink(){
+  const slug=st.company.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  document.getElementById('share-link-box').textContent=`https://airtable.com/activate/${slug||'your-company'}`;
+}
+
+// generateExecEmail defined below
+
+function copyLink(){
+  navigator.clipboard.writeText(document.getElementById('share-link-box').textContent).catch(()=>{});
+  const btn=document.querySelector('.share-cta');
+  btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy link',1500);
+}
+
+function copyText(text,btn){
+  navigator.clipboard.writeText(text).catch(()=>{});
+  btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1500);
+}
+
+// ══════════════════════════════════════
+// AGENT CARDS
+// ══════════════════════════════════════
+function buildFunctionGrid(){
+  const grid=document.getElementById('fn-grid');
+  grid.innerHTML='';
+  Object.entries(AGENT_CARDS).forEach(([key,data])=>{
+    const tile=document.createElement('div');
+    tile.className='fn-tile'; tile.id='ft-'+key;
+    tile.innerHTML=`<div class="fn-emoji">${TEAM_DATA[key].emoji}</div><div class="fn-name">${TEAM_DATA[key].name}</div>`;
+    tile.addEventListener('click',()=>selectFn(key));
+    grid.appendChild(tile);
+  });
+}
+
+function selectFn(key){
+  st.selectedFn=key;
+  document.querySelectorAll('.fn-tile').forEach(t=>{
+    t.classList.remove('sel');
+    t.style.background='var(--white)';
+    t.style.borderColor='var(--border)';
+    t.querySelector('.fn-name').style.color='';
+  });
+  const tile=document.getElementById('ft-'+key);
+  const data=AGENT_CARDS[key];
+  tile.classList.add('sel');
+  tile.style.background=data.color;
+  tile.style.borderColor=data.color;
+  tile.querySelector('.fn-name').style.color='white';
+  renderCard();
+}
+
+function renderCard(){
+  const name=document.getElementById('agent-name').value.trim();
+  if(!name||!st.selectedFn){ document.getElementById('dl-wrap').classList.remove('vis'); return; }
+  const key=st.selectedFn; const data=AGENT_CARDS[key];
+  const company=st.unlocked?st.company:'Airtable';
+
+  // Header color
+  document.getElementById('dl-header').style.background=data.color;
+  document.getElementById('dl-fn-label').textContent=TEAM_DATA[key].name.toUpperCase()+' DIVISION';
+  document.getElementById('dl-name').textContent=name;
+  document.getElementById('dl-agent-title').textContent=data.title;
+  document.getElementById('dl-agent-title').style.color=data.color;
+  document.getElementById('dl-company').textContent=company;
+  document.getElementById('dl-date').textContent=new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  document.getElementById('creature-name').textContent=data.species;
+
+  document.getElementById('dl-caps').innerHTML=data.caps.map(c=>`
+    <div class="dl-cap">
+      <div class="dl-cap-dot" style="background:${data.color}"></div>
+      ${c}
+    </div>
+  `).join('');
+
+  // Draw pixel creature
+  drawCreature(key);
+
+  document.getElementById('dl-wrap').classList.add('vis');
+}
+
+function drawCreature(key){
+  const canvas=document.getElementById('creature-canvas');
+  const ctx=canvas.getContext('2d');
+  const creature=CREATURES[key];
+  const size=11; // pixels per cell
+  ctx.clearRect(0,0,110,110);
+  creature.grid.forEach((row,r)=>{
+    row.forEach((cell,c)=>{
+      if(cell===0) return;
+      ctx.fillStyle=creature.palette[cell];
+      ctx.fillRect(c*size,r*size,size,size);
+    });
+  });
+}
+
+function copyCardLink(){
+  const name=encodeURIComponent(document.getElementById('agent-name').value);
+  const fn=st.selectedFn||'campaign';
+  const co=encodeURIComponent(st.company);
+  const link=`https://airtable.com/agent-card?name=${name}&fn=${fn}&co=${co}`;
+  navigator.clipboard.writeText(link).catch(()=>{});
+  const btn=document.querySelector('.share-btn-main');
+  btn.textContent='✓ Link copied!'; setTimeout(()=>btn.textContent='📋 Copy my Agent Card link',2000);
+}
+
+function shareLinkedIn(){
+  const name=document.getElementById('agent-name').value||'I';
+  const key=st.selectedFn||'campaign';
+  const data=AGENT_CARDS[key];
+  const text=encodeURIComponent(`Just got my Airtable ${data.title} credential 🤖\n\nMy agent will own:\n• ${data.caps[0].split('—')[0].trim()}\n\nIf your marketing team is still babysitting workflows that agents could own, this is worth 2 minutes of your time 👇\n\nhttps://airtable.com/activate?utm_source=linkedin&utm_medium=agent-card`);
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=https://airtable.com/activate&summary=${text}`,'_blank');
+}
+
+function shareSlack(){
+  const name=document.getElementById('agent-name').value||'Someone on your team';
+  const key=st.selectedFn||'campaign';
+  const data=AGENT_CARDS[key];
+  const msg=`*${name} just got their Airtable Agent Card* 🤖\n\n*${data.title}*\n• ${data.caps.join('\n• ')}\n\nGet yours 👉 https://airtable.com/activate?utm_source=slack&utm_medium=agent-card`;
+  navigator.clipboard.writeText(msg).catch(()=>{});
+  const btn=document.querySelector('.share-btn-slack');
+  btn.textContent='✓ Slack message copied — paste into any channel';
+  setTimeout(()=>{btn.innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5.042 15.165a2.528 2.528 0 01-2.52 2.523A2.528 2.528 0 010 15.165a2.527 2.527 0 012.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 012.521-2.52 2.527 2.527 0 012.521 2.52v6.313A2.528 2.528 0 018.834 24a2.528 2.528 0 01-2.521-2.522v-6.313zm2.521-10.123a2.528 2.528 0 01-2.521-2.52A2.528 2.528 0 018.834 0a2.528 2.528 0 012.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 012.521 2.521 2.528 2.528 0 01-2.521 2.521H2.522A2.528 2.528 0 010 8.834a2.528 2.528 0 012.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 012.522-2.521A2.528 2.528 0 0124 8.834a2.528 2.528 0 01-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 01-2.523 2.521 2.527 2.527 0 01-2.52-2.521V2.522A2.527 2.527 0 0115.165 0a2.528 2.528 0 012.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 012.523 2.522A2.528 2.528 0 0115.165 24a2.527 2.527 0 01-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 01-2.52-2.523 2.526 2.526 0 012.52-2.52h6.313A2.527 2.527 0 0124 15.165a2.528 2.528 0 01-2.522 2.523h-6.313z"/></svg> Share in Slack`},2500);
+}
+
+
+function generateExecEmail() {
+  const company = st.company || 'our company';
+  const total = Object.values(st.vals).reduce((a,b)=>a+b,0);
+  const weeklyHrs = Math.round((st.pillVals.tools + st.pillVals.it + st.pillVals.gov) * (total/10) * 10) / 10;
+  const campaigns = Math.round(weeklyHrs * 13 / 40 * 10) / 10;
+  const t1 = Math.round(st.pillVals.tools * (total/10) * 10)/10;
+  const t2 = Math.round(st.pillVals.it * (total/10) * 10)/10;
+  const t3 = Math.round(st.pillVals.gov * (total/10) * 10)/10;
+
+  document.getElementById('email-subject').textContent =
+    `Why I think we need Airtable — and what it means for ${company}'s marketing team`;
+
+  const body = `Hi [CMO Name],
+
+I've been evaluating Airtable as an operational platform for our marketing team and wanted to share what I found.
+
+Here's the short version: based on our current team structure and workflows, we're losing approximately ${weeklyHrs} hours of execution time per week across our ${total}-person team. That translates to roughly ${campaigns} campaigns per quarter we're not shipping.
+
+Here's where that time is going:
+
+• Data fragmentation across tools — ${t1} hrs/week where our team is manually connecting dots that a structured system could own
+• Workflow bottlenecks — ${t2} hrs/week lost waiting on IT or engineering to build or change automations our team should be able to deploy themselves
+• Output verification — ${t3} hrs/week spent manually checking work that agents should be able to run autonomously once we have the governance layer in place
+
+Airtable solves all three. It gives agents a single structured record to reason across, lets our domain experts deploy automations without engineering support, and provides full visibility into every agent action before it becomes final — which matters for a team our size.
+
+I've mapped out what this looks like specifically for our five functions (Campaign, Creative, Content, Ops, and Sales) and put together a 30-day rollout plan. I'd love 30 minutes to walk you through it.
+
+[Your name]`;
+
+  document.getElementById('exec-email-body').textContent = body;
+}
+
+function copyExecEmail() {
+  const subject = document.getElementById('email-subject').textContent;
+  const body = document.getElementById('exec-email-body').textContent;
+  const full = 'Subject: ' + subject + '\n\n' + body;
+  navigator.clipboard.writeText(full).catch(()=>{});
+  const btn = document.querySelector('[onclick="copyExecEmail()"]');
+  btn.textContent = '✓ Copied!';
+  setTimeout(()=>btn.textContent='Copy email', 2000);
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+generateExecEmail();
+updateOutput();
+buildFunctionGrid();
+</script>
+</body>
+</html>
